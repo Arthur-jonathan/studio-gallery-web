@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${galeria.tituloProjeto}">Galeria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* TEMAS DE CORES */
+        body.tema-dark    { --bg: #0e0e0e; --txt: #f5f5f5; --accent: #d4af37; --card: #1a1a1a; }
+        body.tema-claro   { --bg: #faf8f5; --txt: #2b2b2b; --accent: #8c7a6b; --card: #ffffff; }
+        body.tema-terroso { --bg: #26211d; --txt: #f0e6dc; --accent: #c89f7c; --card: #332c27; }
+
+        /* FONTES */
+        body.fonte-serif    h1, body.fonte-serif    h2 { font-family: 'Playfair Display', serif; }
+        body.fonte-moderna  h1, body.fonte-moderna  h2 { font-family: 'Montserrat', sans-serif; letter-spacing: 3px; text-transform: uppercase; }
+        body.fonte-elegante h1, body.fonte-elegante h2 { font-family: 'Great Vibes', cursive; font-size: 4rem; }
+
+        body { background: var(--bg); color: var(--txt); font-family: 'Montserrat', sans-serif; margin: 0; }
+
+        .hero {
+            height: 85vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; background-size: cover; background-position: center; background-attachment: fixed;
+            color: #fff; padding: 20px;
+        }
+
+        /* ANIMAÇÕES */
+        @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn  { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .anim-fade  .foto-item { animation: fadeIn 1.2s ease forwards; }
+        .anim-zoom  .foto-item { animation: zoomIn 0.9s ease forwards; }
+        .anim-slide .foto-item { animation: slideUp 0.9s ease forwards; }
+
+        .galeria-grid { column-count: 3; column-gap: 16px; }
+        @media (max-width: 768px) { .galeria-grid { column-count: 1; } }
+        .foto-item { break-inside: avoid; margin-bottom: 16px; position: relative; border-radius: 8px; overflow: hidden; }
+        .foto-item img { width: 100%; display: block; transition: transform .4s; }
+        .foto-item:hover img { transform: scale(1.03); }
+        .btn-baixar {
+            position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.65);
+            color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; text-decoration: none;
+        }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 12px; overflow: hidden; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    </style>
+</head>
+<body th:class="${galeria.temaCor + ' ' + galeria.fonteTitulo + ' ' + galeria.tipoAnimacao}">
+
+    <!-- CAPA (HERO) -->
+    <header class="hero"
+            th:style="${galeria.idFotoCapa != null and !galeria.idFotoCapa.isEmpty()} ? 'background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.65)), url(https://drive.google.com/thumbnail?id=' + ${galeria.idFotoCapa} + '&sz=w1920)' : 'background: #1a1a1a'">
+        <h1 class="display-2" th:text="${galeria.tituloProjeto}"></h1>
+        <p class="lead mt-3" style="max-width: 600px;" th:text="${galeria.mensagemBoasVindas}"></p>
+        <small class="opacity-75 mt-2" th:text="${galeria.dataEvento}"></small>
+    </header>
+
+    <main class="container py-5">
+        <!-- VÍDEO EM DESTAQUE -->
+        <section class="mb-5" th:if="${galeria.idVideoDestaque != null and !galeria.idVideoDestaque.isEmpty()}">
+            <h2 class="text-center mb-4">Filme Principal</h2>
+            <div class="video-wrapper shadow-lg">
+                <iframe th:src="'https://drive.google.com/file/d/' + ${galeria.idVideoDestaque} + '/preview'"
+                        allow="autoplay" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <!-- OUTROS VÍDEOS DA PASTA -->
+        <section class="mb-5" th:if="${!videos.isEmpty()}">
+            <h2 class="text-center mb-4">Vídeos</h2>
+            <div class="row g-4">
+                <div class="col-md-6" th:each="v : ${videos}">
+                    <div class="video-wrapper shadow">
+                        <iframe th:src="${v.urlVisualizacao}" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GALERIA DE FOTOS (MASONRY) -->
+        <section th:if="${!fotos.isEmpty()}">
+            <h2 class="text-center mb-4">Fotografias</h2>
+            <div class="galeria-grid">
+                <div class="foto-item" th:each="f : ${fotos}">
+                    <img th:src="${f.urlVisualizacao}" th:alt="${f.nome}" loading="lazy">
+                    <a th:href="${f.urlDownload}" class="btn-baixar" target="_blank">Baixar</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
